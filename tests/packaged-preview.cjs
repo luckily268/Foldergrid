@@ -9,7 +9,7 @@ const pause=ms=>new Promise(r=>setTimeout(r,ms));let complete=false;
 function finish(code,error){if(complete)return;complete=true;fs.writeFileSync(path.join(out,'packaged-preview-result.json'),JSON.stringify({passed:code===0,error:error?.stack,checks:['asar-pdf-worker','offline-cjk-cmap','cjk-text-content','canvas-render','page-navigation']},null,2));if(error)console.error(error);app.exit(code);}
 setTimeout(()=>finish(1,Error('打包后 PDF 验证超时')),30000);
 let tested=false;
-app.on('browser-window-created',(_,win)=>{if(tested)return;tested=true;win.webContents.once('did-finish-load',async()=>{
+app.on('browser-window-created',(_,win)=>{win.webContents.setBackgroundThrottling(false);if(tested)return;tested=true;win.webContents.once('did-finish-load',async()=>{
  const js=code=>win.webContents.executeJavaScript(code);
  const until=async(fn,label)=>{for(let i=0;i<90;i++){if(await fn())return;await pause(80);}throw Error(label+' / '+await js('document.getElementById("pvBody")?.textContent'));};
  try{

@@ -419,6 +419,13 @@
         "</div>" +
         '<span class="reveal" title="在资源管理器中显示">↗</span>';
 
+      const childRelative=(relativeFolder?relativeFolder+"/":"")+file.name;
+      function enterDirectory(){
+        if(currentId!==f.id)return;
+        if(previewPath)closePreview();
+        relativeFolder=childRelative;nestedFiles=null;
+        vscode.postMessage({type:"listSubfolder",folderId:currentId,relative:childRelative});
+      }
       el.addEventListener("click", function (e) {
         if(performance.now()<suppressClickUntil)return;
         if (e.target && e.target.classList.contains("reveal")) return;
@@ -426,14 +433,14 @@
         clearTimeout(previewClickTimer);
         previewClickTimer = setTimeout(function () {
           previewClickTimer = null;
-          openPreview(file, el);
+          if(file.isDir)enterDirectory();else openPreview(file, el);
         }, 220);
       });
 
       el.addEventListener("dblclick", function () {
         clearTimeout(previewClickTimer);
         previewClickTimer = null;
-        if(file.isDir){relativeFolder=(relativeFolder?relativeFolder+"/":"")+file.name;nestedFiles=null;vscode.postMessage({type:"listSubfolder",folderId:currentId,relative:relativeFolder});return;}
+        if(file.isDir){enterDirectory();return;}
         if (previewPath) closePreview();
         vscode.postMessage({ type: "open", path: file.path });
       });

@@ -36,8 +36,13 @@ module.exports=async function(win,js,root,shelf){
   const renamed=path.join(shelf,cell.name,'项目资料');await until(()=>fs.existsSync(renamed),'文件夹改名落盘');
   assert.equal(fs.existsSync(old),false);assert.equal(fs.readFileSync(path.join(renamed,'子目录/保留.txt'),'utf8'),'保留内容');
   await until(()=>js('!!'+item('项目资料')),'改名后刷新');
-  await js(item('项目资料')+'.dispatchEvent(new MouseEvent("dblclick",{bubbles:true}))');
-  await until(()=>js('document.getElementById("files").textContent.includes("子目录")'),'改名后仍可进入');
+  await js(item('项目资料')+'.click()');
+  await until(()=>js('document.getElementById("folderStatus").textContent.endsWith("/ 项目资料")&&document.getElementById("files").textContent.includes("子目录")'),'改名后仍可进入');
+  assert.equal(await js('!!document.querySelector(".preview-card.open")'),false,'单击文件夹不显示属性预览');
+  await js(item('子目录')+'.click()');
+  await until(()=>js('document.getElementById("files").textContent.includes("保留.txt")'),'单击进入嵌套文件夹');
+  await js('document.getElementById("parentFolderButton").click()');
+  await until(()=>js('document.getElementById("files").textContent.includes("子目录")'),'返回上一级');
  }finally{Menu.buildFromTemplate=original;}
  console.log('XLSX 单击/多表/独立窗口离线预览、文本转义与新建文件夹右键改名和内容保留通过');
 };

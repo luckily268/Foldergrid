@@ -1,7 +1,7 @@
 {
   "name": "folder-grid",
   "productName": "folder-grid",
-  "version": "0.7.1",
+  "version": "0.7.2",
   "description": "直接放在 Windows 桌面上的文件收纳图标，点击展开玻璃卡",
   "main": "src/main.js",
   "author": "luckily268",
